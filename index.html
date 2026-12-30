@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessDesk — Play 3D Chess in Your Browser</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <meta name="description" content="ChessDesk — Instant 3D browser chess with sculpted Staunton pieces, refractive crystal glass, opening-book AI, Pass & Play, tactical puzzles, and zero downloads." />
+  <meta property="og:title" content="ChessDesk — Real 3D Browser Chess" />
+  <meta property="og:description" content="Play full-rules 3D chess in Chrome, Firefox, and Safari with one click. No sign-up, no downloads." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#090c12" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23eab308'/%3E%3Cpath d='M16 50h32M18 44h28l-2-7H20l-2 7zM22 37l2-13h16l2 13M20 24V14h6v5h4v-5h4v5h4v-5h6v10H20z' fill='none' stroke='%23090c12' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+</head>
+<body class="min-h-screen">
+
+  <!-- ===================== LANDING PAGE VIEW ===================== -->
+  <div id="view-landing" class="min-h-screen flex flex-col">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090c12]/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="#hero-section" class="flex items-center gap-2.5 shrink-0 group">
+          <span class="w-9 h-9 rounded-[10px] bg-[#eab308] text-[#090c12] flex items-center justify-center shadow-md" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 20h14"/>
+              <path d="M6 17h12l-1-3H7l-1 3z"/>
+              <path d="M8 14l1-5h6l1 5"/>
+              <path d="M7 9V5h2v2h2V5h2v2h2V5h2v4H7z"/>
+            </svg>
+          </span>
+          <span class="font-display font-bold text-lg text-[#f4f6fa] tracking-tight">ChessDesk</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#a8b3c7]" aria-label="Primary">
+          <a href="#configurator-section" class="hover:text-white transition-colors" data-i18n="nav_play">Quick match</a>
+          <a href="#features-section" class="hover:text-white transition-colors" data-i18n="nav_features">Why ChessDesk</a>
+          <a href="#research-section" class="hover:text-white transition-colors" data-i18n="nav_research">How it’s built</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-ui-theme-landing" type="button" title="Toggle light/dark theme" aria-label="Toggle light or dark theme" class="btn-ghost w-[40px] h-[40px] rounded-[10px] flex items-center justify-center shrink-0">
+            <svg class="theme-icon-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+          <label for="landing-lang-select" class="sr-only">Language</label>
+          <select id="landing-lang-select" class="bg-[#101520] border border-white/15 text-[#f4f6fa] text-base sm:text-sm rounded-[10px] px-3 py-1.5 min-h-[40px] cursor-pointer">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ja">日本語</option>
+            <option value="de">Deutsch</option>
+          </select>
+          <button id="nav-play-btn" class="btn-primary px-4 py-2 min-h-[40px] rounded-[10px] text-sm" data-i18n="cta_play_now">
+            Play now
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section: Instant-Play Board First, Play & Puzzle Buttons Directly Below -->
+    <section id="hero-section" class="hero-backdrop border-b border-white/[0.08]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 sm:pt-7 sm:pb-12 space-y-5">
+        <!-- Compact Top Header Line -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h1 class="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#f4f6fa] text-balance" data-i18n="hero_title">
+            Real 3D chess that opens in one click on any browser.
+          </h1>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101520] border border-white/10 text-xs font-medium text-[#a8b3c7] shrink-0 self-start sm:self-auto">
+            <span class="w-2 h-2 rounded-full bg-[#34d399]" aria-hidden="true"></span>
+            <span data-i18n="hero_badge">Instant browser 3D chess — no sign-up, no downloads</span>
+          </div>
+        </div>
+
+        <!-- Upper Full-Width Interactive 3D Chess Board Centerpiece -->
+        <div class="desk-surface-elevated rounded-[20px] p-2">
+          <div class="relative rounded-[12px] overflow-hidden bg-[#060910] h-[58vh] min-h-[400px] sm:h-[56vh] sm:min-h-[440px] max-h-[590px]">
+            <div id="hero-canvas-host" class="w-full h-full">
+              <div id="three-canvas-wrapper"></div>
+            </div>
+            <!-- Piece Material Pill inside 3D Space Window -->
+            <div class="pointer-events-none absolute inset-x-0 top-0 p-2.5 sm:p-3 flex justify-end">
+              <div id="hero-material-pill" class="pointer-events-auto flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#090c12]/85 border border-white/15 backdrop-blur-md">
+                <button data-preview-material="used_wood" class="preview-material-btn chip-active px-2 py-1 rounded-[6px] text-[11px] sm:text-xs font-semibold border border-transparent transition">Wood</button>
+                <button data-preview-material="rusted_metal" class="preview-material-btn px-2 py-1 rounded-[6px] text-[11px] sm:text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Metal</button>
+                <button data-preview-material="glass" class="preview-material-btn px-2 py-1 rounded-[6px] text-[11px] sm:text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Glass</button>
+                <button data-preview-material="porcelain" class="preview-material-btn px-2 py-1 rounded-[6px] text-[11px] sm:text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Porcelain</button>
+                <button data-preview-material="stone" class="preview-material-btn px-2 py-1 rounded-[6px] text-[11px] sm:text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Stone</button>
+              </div>
+            </div>
+            <div id="hero-overlay-bar" class="pointer-events-none absolute inset-x-0 bottom-0 p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+              <span id="hero-drag-pill" class="px-3 py-1.5 rounded-[10px] bg-[#090c12]/80 border border-white/15 text-xs text-[#e2e8f0] font-medium flex items-center gap-2 backdrop-blur-md">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                <span data-i18n="hero_drag_hint">Drag the board to orbit</span>
+              </span>
+              <div id="hero-theme-pill" class="pointer-events-auto flex items-center gap-1 p-1 rounded-[10px] bg-[#090c12]/85 border border-white/15 backdrop-blur-md">
+                <button data-preview-theme="obsidian" class="preview-theme-btn chip-active px-2.5 py-1 rounded-[6px] text-xs font-semibold border border-transparent transition">Obsidian</button>
+                <button data-preview-theme="walnut" class="preview-theme-btn px-2.5 py-1 rounded-[6px] text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Walnut</button>
+                <button data-preview-theme="marble" class="preview-theme-btn px-2.5 py-1 rounded-[6px] text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Marble</button>
+                <button data-preview-theme="neon" class="preview-theme-btn px-2.5 py-1 rounded-[6px] text-xs font-semibold text-[#cbd5e1] border border-transparent transition">Neon</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Directly Below Board: Instant Play & Puzzle Action Buttons -->
+        <div class="grid sm:grid-cols-3 gap-3">
+          <button id="hero-play-ai-btn" class="btn-primary px-6 py-3.5 min-h-[52px] rounded-xl text-base flex items-center justify-center gap-2.5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span data-i18n="btn_play_ai">Play vs AI</span>
+          </button>
+          <button id="hero-play-2p-btn" class="btn-secondary px-5 py-3.5 min-h-[52px] rounded-xl text-base flex items-center justify-center gap-2.5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span data-i18n="btn_play_2p">Pass &amp; Play</span>
+          </button>
+          <button id="hero-play-puzzle-btn" class="btn-secondary px-5 py-3.5 min-h-[52px] rounded-xl text-base flex items-center justify-center gap-2.5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span data-i18n="btn_puzzles">Tactical puzzles</span>
+          </button>
+        </div>
+
+        <!-- Compact Subtitle & School-PC Trust Strip -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 text-xs sm:text-sm text-[#a8b3c7]">
+          <p class="max-w-[60ch] text-pretty" data-i18n="hero_subtitle">
+            Play full-rules chess against an opening-book AI, challenge a friend on the same desk, or solve tactical mates. Built with sculpted Staunton pieces, seated OTB perspective, and one-tap camera lock.
+          </p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#7b879e] shrink-0">
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="trust_browsers">Chrome, Firefox &amp; Safari</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="trust_school">Runs locally — school PC &amp; Chromebook friendly</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick-Launch Match Configurator -->
+    <section id="configurator-section" class="py-14 sm:py-16 border-b border-white/[0.08]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#f4f6fa] text-balance" data-i18n="cfg_title">Set up a match in seconds</h2>
+            <p class="text-sm text-[#a8b3c7] mt-1.5 max-w-[56ch] text-pretty" data-i18n="cfg_desc">Pick your opponent, clock, side, and 3D board finish, then jump straight into play.</p>
+          </div>
+        </div>
+
+        <div class="desk-surface rounded-[20px] p-5 sm:p-6 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Mode -->
+          <div class="space-y-2.5">
+            <span class="text-xs font-semibold text-[#a8b3c7] block" data-i18n="lbl_mode">Game mode</span>
+            <div class="grid grid-cols-1 gap-2" id="cfg-mode-group">
+              <button data-cfg="mode" data-val="ai" class="cfg-btn chip-active px-3.5 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-left text-sm font-semibold transition flex items-center justify-between">
+                <span data-i18n="mode_ai">Play vs AI</span>
+                <span class="text-xs text-[#7b879e]">Solo</span>
+              </button>
+              <button data-cfg="mode" data-val="pvp" class="cfg-btn px-3.5 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-left text-sm font-semibold transition flex items-center justify-between">
+                <span data-i18n="mode_pvp">Pass &amp; Play</span>
+                <span class="text-xs text-[#7b879e]">2P</span>
+              </button>
+              <button data-cfg="mode" data-val="puzzle" class="cfg-btn px-3.5 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-left text-sm font-semibold transition flex items-center justify-between">
+                <span data-i18n="mode_puzzle">Tactical puzzles</span>
+                <span class="text-xs text-[#7b879e]">6 mates</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Difficulty & Side -->
+          <div class="space-y-4">
+            <div class="space-y-2.5">
+              <span class="text-xs font-semibold text-[#a8b3c7] block" data-i18n="lbl_difficulty">AI strength</span>
+              <div class="grid grid-cols-2 gap-2" id="cfg-diff-group">
+                <button data-cfg="difficulty" data-val="1" class="cfg-btn px-3 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-sm font-semibold transition">Casual</button>
+                <button data-cfg="difficulty" data-val="2" class="cfg-btn chip-active px-3 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-sm font-semibold transition">Club</button>
+                <button data-cfg="difficulty" data-val="3" class="cfg-btn px-3 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-sm font-semibold transition">Master</button>
+                <button data-cfg="difficulty" data-val="4" class="cfg-btn px-3 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-sm font-semibold transition">Grandmaster</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <span class="text-xs font-semibold text-[#a8b3c7] block" data-i18n="lbl_side">Play as</span>
+              <div class="grid grid-cols-3 gap-2" id="cfg-side-group">
+                <button data-cfg="side" data-val="w" class="cfg-btn chip-active px-2 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">White</button>
+                <button data-cfg="side" data-val="b" class="cfg-btn px-2 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Black</button>
+                <button data-cfg="side" data-val="random" class="cfg-btn px-2 py-2 min-h-[40px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Random</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Control -->
+          <div class="space-y-2.5">
+            <span class="text-xs font-semibold text-[#a8b3c7] block" data-i18n="lbl_time">Time control</span>
+            <div class="grid grid-cols-2 gap-2" id="cfg-time-group">
+              <button data-cfg="time" data-val="0" class="cfg-btn px-3 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-xs sm:text-sm font-semibold transition">Unlimited</button>
+              <button data-cfg="time" data-val="60" class="cfg-btn px-3 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-xs sm:text-sm font-semibold transition tabular-nums">1+0 Bullet</button>
+              <button data-cfg="time" data-val="180" class="cfg-btn px-3 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-xs sm:text-sm font-semibold transition tabular-nums">3+2 Blitz</button>
+              <button data-cfg="time" data-val="300" class="cfg-btn chip-active px-3 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-xs sm:text-sm font-semibold transition tabular-nums">5+0 Blitz</button>
+              <button data-cfg="time" data-val="600" class="cfg-btn col-span-2 px-3 py-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171e2d] text-xs sm:text-sm font-semibold transition tabular-nums">10+0 Rapid</button>
+            </div>
+          </div>
+
+          <!-- Board Finish + Piece Material + Start CTA -->
+          <div class="flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <span class="text-xs font-semibold text-[#a8b3c7] block" data-i18n="lbl_theme">Board finish</span>
+              <div class="grid grid-cols-2 gap-1.5" id="cfg-theme-group">
+                <button data-cfg="theme" data-val="obsidian" class="cfg-btn chip-active px-2.5 py-2 min-h-[38px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Obsidian Gold</button>
+                <button data-cfg="theme" data-val="walnut" class="cfg-btn px-2.5 py-2 min-h-[38px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Royal Walnut</button>
+                <button data-cfg="theme" data-val="marble" class="cfg-btn px-2.5 py-2 min-h-[38px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Arctic Marble</button>
+                <button data-cfg="theme" data-val="neon" class="cfg-btn px-2.5 py-2 min-h-[38px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Cyber Neon</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <span class="text-xs font-semibold text-[#a8b3c7] block">Piece material</span>
+              <div class="grid grid-cols-2 gap-1.5" id="cfg-mat-group">
+                <button data-cfg="material" data-val="used_wood" class="cfg-btn chip-active px-2.5 py-1.5 min-h-[36px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Used Wood</button>
+                <button data-cfg="material" data-val="rusted_metal" class="cfg-btn px-2.5 py-1.5 min-h-[36px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Rusted Metal</button>
+                <button data-cfg="material" data-val="glass" class="cfg-btn px-2.5 py-1.5 min-h-[36px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Crystal Glass</button>
+                <button data-cfg="material" data-val="porcelain" class="cfg-btn px-2.5 py-1.5 min-h-[36px] rounded-xl border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Royal Porcelain</button>
+              </div>
+            </div>
+            <button id="cfg-launch-btn" class="btn-primary w-full py-3 min-h-[46px] rounded-xl text-sm sm:text-base" data-i18n="btn_launch_match">
+              Start match
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Asymmetric Editorial Feature Showcase (Replacing generic 6-card SaaS grid) -->
+    <section id="features-section" class="py-14 sm:py-16 border-b border-white/[0.08]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[#f4f6fa] leading-[1.15] text-balance" data-i18n="feat_title">
+            Designed around how people actually play 3D chess.
+          </h2>
+          <p class="text-[#a8b3c7] text-sm sm:text-base leading-[1.6] text-pretty" data-i18n="res_desc">
+            Most browser 3D boards suffer from flat orthographic angles, accidental camera swiveling on touchpads, repetitive bots, and unreadable novelty pieces. ChessDesk fixes each of those directly in the board controls.
+          </p>
+          <div class="pt-2">
+            <button id="footer-play-btn" class="btn-secondary px-5 py-2.5 min-h-[44px] rounded-xl text-sm" data-i18n="btn_enter_arena">
+              Open the 3D board
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          <div class="py-5 grid sm:grid-cols-12 gap-2 sm:gap-6">
+            <h3 class="sm:col-span-5 font-semibold text-[#f4f6fa] text-base" data-i18n="f1_title">Seated OTB angle &amp; Camera Lock</h3>
+            <p class="sm:col-span-7 text-sm text-[#a8b3c7] leading-[1.55] text-pretty" data-i18n="f1_desc">Switch with keys 1–3 between seated over-the-board perspective, low cinematic view, and top-down tactical view. Lock the camera so taps never accidentally spin the board.</p>
+          </div>
+
+          <div class="py-5 grid sm:grid-cols-12 gap-2 sm:gap-6">
+            <h3 class="sm:col-span-5 font-semibold text-[#f4f6fa] text-base" data-i18n="f2_title">3D capture shards &amp; Fast Blitz toggle</h3>
+            <p class="sm:col-span-7 text-sm text-[#a8b3c7] leading-[1.55] text-pretty" data-i18n="f2_desc">Captured pieces shatter into 3D shards with synthesized Web Audio impact. Playing 1+0 bullet? Flip Fast mode on for instant, zero-delay moves.</p>
+          </div>
+
+          <div class="py-5 grid sm:grid-cols-12 gap-2 sm:gap-6">
+            <h3 class="sm:col-span-5 font-semibold text-[#f4f6fa] text-base" data-i18n="f3_title">Opening-book AI &amp; live eval bar</h3>
+            <p class="sm:col-span-7 text-sm text-[#a8b3c7] leading-[1.55] text-pretty" data-i18n="f3_desc">The client-side alpha-beta engine mixes classic openings so games stay fresh, tracks live advantage, and highlights 3D hints whenever you ask.</p>
+          </div>
+
+          <div class="py-5 grid sm:grid-cols-12 gap-2 sm:gap-6">
+            <h3 class="sm:col-span-5 font-semibold text-[#f4f6fa] text-base" data-i18n="f4_title">Readable sculpted Staunton pieces</h3>
+            <p class="sm:col-span-7 text-sm text-[#a8b3c7] leading-[1.55] text-pretty" data-i18n="f4_desc">Classic tournament silhouettes built with 3D lathe geometry keep Knights, Bishops, and Queens unmistakable from every angle.</p>
+          </div>
+
+          <div class="py-5 grid sm:grid-cols-12 gap-2 sm:gap-6" id="research-section">
+            <h3 class="sm:col-span-5 font-semibold text-[#f4f6fa] text-base" data-i18n="f6_title">Lightweight single-context WebGL</h3>
+            <p class="sm:col-span-7 text-sm text-[#a8b3c7] leading-[1.55] text-pretty" data-i18n="f6_desc">Zero external textures or audio files, capped pixel ratio for Safari memory safety, and automatic WebGL context recovery across Chrome, Firefox, and Safari.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-6 text-center text-xs text-[#7b879e]">
+      ChessDesk — Play 3D Chess in Chrome, Firefox, and Safari.
+    </footer>
+  </div>
+
+  <!-- ===================== FULL 3D GAME ARENA VIEW ===================== -->
+  <div id="view-game" class="view-hidden min-h-screen lg:h-screen w-full flex flex-col lg:overflow-hidden bg-[#060910]">
+    <!-- Top Game HUD -->
+    <header class="shrink-0 h-14 px-3 sm:px-4 border-b border-white/[0.09] bg-[#090c12]/95 flex items-center justify-between gap-2 z-30">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-back-home" class="btn-ghost px-2.5 py-1.5 min-h-[38px] rounded-[10px] text-xs font-semibold flex items-center gap-1.5 shrink-0" aria-label="Back to home">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span class="hidden sm:inline" data-i18n="hud_home">Home</span>
+        </button>
+        <div id="status-pill" class="px-3 py-1 rounded-full bg-[#eab308]/15 border border-[#eab308]/35 text-[#fef08a] text-xs sm:text-sm font-semibold truncate">
+          White to move
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <label for="game-theme-select" class="sr-only">Board theme</label>
+        <select id="game-theme-select" class="bg-[#101520] border border-white/15 text-[#f4f6fa] text-base sm:text-xs rounded-[10px] px-2.5 py-1.5 min-h-[38px] cursor-pointer">
+          <option value="obsidian">Obsidian</option>
+          <option value="walnut">Walnut</option>
+          <option value="marble">Marble</option>
+          <option value="neon">Neon</option>
+        </select>
+
+        <label for="game-material-select" class="sr-only">Piece material</label>
+        <select id="game-material-select" class="bg-[#101520] border border-white/15 text-[#f4f6fa] text-base sm:text-xs rounded-[10px] px-2.5 py-1.5 min-h-[38px] cursor-pointer">
+          <option value="used_wood">Used Wood</option>
+          <option value="rusted_metal">Rusted Metal</option>
+          <option value="glass">Crystal Glass</option>
+          <option value="porcelain">Porcelain</option>
+          <option value="classic">Carved Stone</option>
+        </select>
+
+        <button id="btn-cam-lock" title="Lock camera (L)" aria-label="Lock camera" class="btn-ghost px-2.5 py-1.5 min-h-[38px] rounded-[10px] text-xs font-semibold flex items-center gap-1.5">
+          <svg id="cam-lock-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          <span class="hidden md:inline" data-i18n="hud_lock">Lock cam</span>
+        </button>
+
+        <button id="btn-fast-fx" title="Toggle fast animations" aria-label="Toggle fast animations" class="btn-ghost px-2.5 py-1.5 min-h-[38px] rounded-[10px] text-xs font-semibold flex items-center gap-1.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span class="hidden md:inline" id="fast-fx-label">3D FX</span>
+        </button>
+
+        <button id="btn-ui-theme-game" type="button" title="Toggle light/dark theme" aria-label="Toggle light or dark theme" class="btn-ghost w-[38px] h-[38px] rounded-[10px] flex items-center justify-center">
+          <svg class="theme-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        <button id="btn-mute" title="Toggle sound" aria-label="Toggle sound" class="btn-ghost w-[38px] h-[38px] rounded-[10px] flex items-center justify-center">
+          <svg id="mute-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+
+        <button id="btn-new-game-modal" class="btn-primary px-3.5 py-1.5 min-h-[38px] rounded-[10px] text-xs font-bold" data-i18n="hud_new">
+          New
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Arena Split: 3D Stage + Right Control Sidebar -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0 lg:overflow-hidden">
+      <!-- 3D Viewport Area -->
+      <div class="relative h-[62vh] sm:h-[64vh] lg:h-auto lg:flex-1 shrink-0 lg:shrink bg-[#060910]">
+        <div id="game-canvas-host" class="w-full h-full"></div>
+
+        <!-- Floating Inspect-Mode Banner (appears when inspecting board after game over) -->
+        <div id="inspect-banner" class="hidden absolute top-3 left-3 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#101520]/95 border border-[#eab308]/45 text-xs font-semibold text-[#fef08a] shadow-lg backdrop-blur-md">
+          <span id="inspect-banner-label">Inspecting board</span>
+          <button id="btn-reopen-gameover" type="button" class="px-2 py-0.5 rounded-full bg-[#eab308] text-[#090c12] font-bold hover:brightness-110 transition">Result</button>
+        </div>
+
+        <!-- Chess.com-style !! / !? Floating Piece Sign -->
+        <div id="move-eval-badge" aria-hidden="true">!!</div>
+
+        <!-- Brilliant / Interesting / Promotion / En Passant Comic Speech Cloud -->
+        <div id="brilliant-comic-bubble" aria-live="polite">
+          <div class="comic-cloud-body">
+            <div id="brilliant-comic-badge" class="comic-cloud-badge">!! Brilliant Move</div>
+            <div id="brilliant-comic-text" class="comic-cloud-text">Forking out of nowhere!</div>
+            <svg class="comic-cloud-tail" viewBox="0 0 24 15" fill="none" aria-hidden="true">
+              <path d="M2 0 L12 13 L22 0 Z" fill="#ffffff"/>
+              <path d="M2 0 L12 13 L22 0" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Floating Piece Material Selector inside Game 3D Space Window -->
+        <div id="game-material-pill" class="absolute bottom-3 right-3 z-20 hidden sm:flex items-center gap-1 p-1 rounded-[12px] bg-[#090c12]/85 border border-white/10 backdrop-blur-md">
+          <button data-preview-material="used_wood" class="preview-material-btn chip-active px-2 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold transition">Wood</button>
+          <button data-preview-material="rusted_metal" class="preview-material-btn px-2 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">Metal</button>
+          <button data-preview-material="glass" class="preview-material-btn px-2 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">Glass</button>
+          <button data-preview-material="porcelain" class="preview-material-btn px-2 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">Porcelain</button>
+          <button data-preview-material="stone" class="preview-material-btn px-2 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">Stone</button>
+        </div>
+
+        <!-- WebGL Context Lost Recovery Banner -->
+        <div id="webgl-lost-banner" class="hidden absolute inset-0 z-40 bg-[#090c12]/95 flex flex-col items-center justify-center p-6 text-center gap-3">
+          <p class="text-sm text-[#f4f6fa] font-semibold">3D graphics paused by your browser.</p>
+          <button id="btn-webgl-reload" class="btn-primary px-4 py-2 rounded-xl text-xs">Restore 3D board</button>
+        </div>
+
+        <!-- Floating Camera Presets -->
+        <div class="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-[#090c12]/85 border border-white/10 backdrop-blur-md">
+          <button data-cam-preset="otb" class="cam-preset-btn chip-active px-2.5 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">1 OTB</button>
+          <button data-cam-preset="low" class="cam-preset-btn px-2.5 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">2 Low</button>
+          <button data-cam-preset="top" class="cam-preset-btn px-2.5 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] transition">3 Top</button>
+          <button id="btn-flip-board" class="px-2.5 py-1.5 rounded-[8px] border border-transparent text-xs font-semibold text-[#a8b3c7] hover:text-white transition flex items-center gap-1" title="Flip board (F)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>Flip</span>
+          </button>
+        </div>
+
+        <!-- Floating Toast -->
+        <div id="arena-toast" role="status" aria-live="polite" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-[#101520]/95 border border-[#eab308]/40 text-[#fef08a] text-xs sm:text-sm font-semibold shadow-xl">
+          Notice
+        </div>
+
+        <!-- AI Thinking Pill -->
+        <div id="ai-thinking-pill" class="hidden absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full bg-[#101520]/95 border border-[#38bdf8]/40 text-[#bae6fd] text-xs font-semibold flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#38bdf8] animate-ping" aria-hidden="true"></span>
+          <span data-i18n="hud_ai_thinking">AI thinking…</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar / Mobile Bottom Panel -->
+      <aside class="w-full lg:w-80 xl:w-96 shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.09] bg-[#090c12] flex flex-col lg:h-full lg:overflow-hidden">
+        <!-- Live Eval Bar -->
+        <div class="px-3.5 pt-3 pb-2.5 border-b border-white/[0.08]">
+          <div class="flex items-center justify-between text-xs font-medium text-[#a8b3c7] mb-1.5">
+            <span data-i18n="lbl_eval">Position eval</span>
+            <span id="eval-score-text" class="text-[#f4f6fa] font-mono-num font-semibold">0.0</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#1f293d] overflow-hidden flex border border-white/10">
+            <div id="eval-bar-white" class="h-full bg-[#f4f6fa] transition-all duration-300" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <!-- Puzzle Info Card -->
+        <div id="puzzle-banner" class="hidden px-3.5 py-2.5 bg-[#38bdf8]/10 border-b border-[#38bdf8]/25 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="puzzle-title" class="text-xs font-bold text-[#7dd3fc]">Puzzle 1</span>
+            <div class="flex items-center gap-1">
+              <button id="btn-puzzle-prev" aria-label="Previous puzzle" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold">‹</button>
+              <button id="btn-puzzle-next" aria-label="Next puzzle" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold">›</button>
+            </div>
+          </div>
+          <p id="puzzle-desc" class="text-xs text-[#e2e8f0]">Find the winning move for White.</p>
+        </div>
+
+        <!-- Clocks & Captured Material -->
+        <div class="p-3 grid grid-cols-2 lg:grid-cols-1 gap-2 border-b border-white/[0.08]">
+          <div id="card-black" class="rounded-xl bg-[#101520] border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#475569] border border-slate-400 shrink-0" aria-hidden="true"></span>
+                <span id="name-black" class="text-xs font-semibold text-[#e2e8f0] truncate">AI (Club)</span>
+                <span id="adv-black" class="text-xs font-mono-num text-[#34d399] font-semibold"></span>
+              </div>
+              <div id="cap-black" class="text-xs text-[#a8b3c7] truncate h-4 leading-4 mt-0.5"></div>
+            </div>
+            <div id="clock-black" class="font-mono-num text-sm font-bold px-2.5 py-1 rounded-lg bg-[#090c12] border border-white/10 text-[#e2e8f0] shrink-0">05:00</div>
+          </div>
+
+          <div id="card-white" class="rounded-xl bg-[#101520] border border-[#eab308]/45 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#f8fafc] border border-[#eab308] shrink-0" aria-hidden="true"></span>
+                <span id="name-white" class="text-xs font-semibold text-white truncate">You</span>
+                <span id="adv-white" class="text-xs font-mono-num text-[#34d399] font-semibold"></span>
+              </div>
+              <div id="cap-white" class="text-xs text-[#a8b3c7] truncate h-4 leading-4 mt-0.5"></div>
+            </div>
+            <div id="clock-white" class="font-mono-num text-sm font-bold px-2.5 py-1 rounded-lg bg-[#090c12] border border-[#eab308]/35 text-[#fef08a] shrink-0">05:00</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div class="px-3 py-2.5 grid grid-cols-4 gap-1.5 border-b border-white/[0.08]">
+          <button id="btn-undo" class="btn-secondary py-2 min-h-[40px] rounded-[10px] text-xs flex items-center justify-center gap-1" title="Undo (Z)" aria-label="Undo move">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span class="hidden sm:inline" data-i18n="act_undo">Undo</span>
+          </button>
+          <button id="btn-hint" class="btn-secondary py-2 min-h-[40px] rounded-[10px] text-xs text-[#7dd3fc] flex items-center justify-center gap-1" title="Hint (H)" aria-label="Show hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span class="hidden sm:inline" data-i18n="act_hint">Hint</span>
+          </button>
+          <button id="btn-copy-pgn" class="btn-secondary py-2 min-h-[40px] rounded-[10px] text-xs flex items-center justify-center gap-1" title="Copy PGN" aria-label="Copy PGN">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="hidden sm:inline">PGN</span>
+          </button>
+          <button id="btn-resign" class="btn-secondary py-2 min-h-[40px] rounded-[10px] text-xs text-[#fda4af] flex items-center justify-center gap-1" title="Resign or restart" aria-label="Resign">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span class="hidden sm:inline" data-i18n="act_resign">Resign</span>
+          </button>
+        </div>
+
+        <!-- Move History + Interactive Replay Controls -->
+        <div id="move-history-section" class="flex-1 min-h-[190px] lg:min-h-0 flex flex-col">
+          <div class="px-3 py-2 text-xs font-semibold text-[#a8b3c7] bg-[#101520]/70 border-b border-white/[0.06] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span data-i18n="lbl_moves">Move history</span>
+              <span id="move-count-badge" class="font-mono-num text-[#7b879e]">0</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btn-hist-first" type="button" title="Start of game" aria-label="First move" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">⏮</button>
+              <button id="btn-hist-prev" type="button" title="Previous move" aria-label="Previous move" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">◀</button>
+              <button id="btn-hist-next" type="button" title="Next move" aria-label="Next move" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">▶</button>
+              <button id="btn-hist-last" type="button" title="Latest move" aria-label="Latest move" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">⏭</button>
+            </div>
+          </div>
+          <div id="move-history-list" class="flex-1 min-h-[155px] max-h-[260px] lg:max-h-none overflow-y-auto overscroll-contain px-3 py-2 space-y-1 text-xs font-mono-num">
+            <div class="text-[#7b879e] text-center py-5 font-sans" data-i18n="moves_empty">Tap any piece on the board to make your opening move.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================== PAWN PROMOTION MODAL ===================== -->
+  <div id="modal-promotion" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="desk-surface-elevated rounded-2xl p-6 max-w-sm w-full text-center space-y-4 relative">
+      <button id="btn-close-promotion" type="button" aria-label="Close" class="btn-ghost absolute top-3.5 right-3.5 w-8 h-8 rounded-lg flex items-center justify-center text-sm">✕</button>
+      <h3 class="font-display text-xl font-bold text-[#f4f6fa]" data-i18n="promo_title">Promote pawn</h3>
+      <div class="grid grid-cols-4 gap-2.5" id="promo-choices">
+        <button data-promo="q" aria-label="Queen" class="promo-btn btn-secondary py-4 rounded-xl text-3xl">♕</button>
+        <button data-promo="r" aria-label="Rook" class="promo-btn btn-secondary py-4 rounded-xl text-3xl">♖</button>
+        <button data-promo="b" aria-label="Bishop" class="promo-btn btn-secondary py-4 rounded-xl text-3xl">♗</button>
+        <button data-promo="n" aria-label="Knight" class="promo-btn btn-secondary py-4 rounded-xl text-3xl">♘</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== GAME START VS & QUICK SETUP POP-UP ===================== -->
+  <div id="modal-match-start" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="desk-surface-elevated rounded-[22px] p-5 sm:p-6 max-w-lg w-full space-y-4 relative overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pr-9">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-[#eab308] text-[#090c12] flex items-center justify-center" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14"/><path d="M6 17h12l-1-3H7l-1 3z"/><path d="M8 14l1-5h6l1 5"/><path d="M7 9V5h2v2h2V5h2v2h2V5h2v4H7z"/></svg>
+          </span>
+          <div>
+            <span id="start-modal-heading" class="font-display font-bold text-base text-[#f4f6fa] block leading-tight">Set up match</span>
+            <span class="text-[11px] text-[#7b879e]">Ready to play in seconds</span>
+          </div>
+        </div>
+        <span id="start-meta-pill" class="px-2.5 py-1 rounded-full bg-[#101520] border border-white/10 text-xs font-mono-num text-[#a8b3c7]">5+0 Blitz</span>
+      </div>
+      <button id="btn-close-match-start" type="button" aria-label="Close" class="btn-ghost absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-sm">✕</button>
+
+      <!-- Chess-themed Interactive Username V/S Opponent Card (Click White/Black to switch sides in AI mode) -->
+      <div class="rounded-2xl bg-[#090c12] border border-white/10 p-3.5 sm:p-4 grid grid-cols-11 items-center gap-2">
+        <!-- Left (White) -->
+        <button id="btn-vs-pick-white" type="button" title="Play as White" class="col-span-5 text-center space-y-1.5 p-2 rounded-xl border border-transparent hover:border-[#eab308]/40 transition cursor-pointer">
+          <div id="vs-white-icon" class="w-11 h-11 mx-auto rounded-xl bg-[#f8f3e6] text-[#090c12] flex items-center justify-center text-2xl shadow-md border-2 border-[#eab308]">♔</div>
+          <div class="text-[11px] font-semibold text-[#a8b3c7]">White</div>
+          <div id="start-white-name" class="font-display font-bold text-sm text-[#f4f6fa] truncate">KnightRider</div>
+        </button>
+
+        <!-- Center V/S -->
+        <div class="col-span-1 flex flex-col items-center justify-center">
+          <span class="font-display font-bold text-base sm:text-lg text-[#eab308] tracking-tight">V/S</span>
+        </div>
+
+        <!-- Right (Black) -->
+        <button id="btn-vs-pick-black" type="button" title="Play as Black" class="col-span-5 text-center space-y-1.5 p-2 rounded-xl border border-transparent hover:border-[#eab308]/40 transition cursor-pointer">
+          <div id="vs-black-icon" class="w-11 h-11 mx-auto rounded-xl bg-[#1e2433] text-[#f8f3e6] flex items-center justify-center text-2xl shadow-md border-2 border-white/15">♚</div>
+          <div class="text-[11px] font-semibold text-[#a8b3c7]">Black</div>
+          <div id="start-black-name" class="font-display font-bold text-sm text-[#f4f6fa] truncate">AI (Club)</div>
+        </button>
+      </div>
+
+      <!-- MODE 1: PLAY VS AI QUICK SETUP -->
+      <div id="start-setup-ai" class="space-y-3">
+        <!-- Horizontal AI Strength Options -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-semibold text-[#a8b3c7]">AI strength</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-start-diff="1" class="start-diff-btn px-2 py-2 min-h-[36px] rounded-[10px] border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Casual</button>
+            <button type="button" data-start-diff="2" class="start-diff-btn chip-active px-2 py-2 min-h-[36px] rounded-[10px] border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Club</button>
+            <button type="button" data-start-diff="3" class="start-diff-btn px-2 py-2 min-h-[36px] rounded-[10px] border border-white/10 bg-[#171e2d] text-xs font-semibold transition">Master</button>
+            <button type="button" data-start-diff="4" class="start-diff-btn px-2 py-2 min-h-[36px] rounded-[10px] border border-white/10 bg-[#171e2d] text-xs font-semibold transition">GM</button>
+          </div>
+        </div>
+
+        <!-- Time Control Dropdown + Play As White/Black Icons -->
+        <div class="grid grid-cols-12 gap-2.5 items-end">
+          <div class="col-span-7 space-y-1">
+            <label for="start-time-select" class="block text-xs font-semibold text-[#a8b3c7]">Time control</label>
+            <select id="start-time-select" class="w-full bg-[#090c12] border border-white/15 text-[#f4f6fa] text-sm rounded-[10px] px-3 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:border-[#eab308]">
+              <option value="0">Unlimited (No clock)</option>
+              <option value="60">1+0 Bullet</option>
+              <option value="180">3+2 Blitz</option>
+              <option value="300" selected>5+0 Blitz</option>
+              <option value="600">10+0 Rapid</option>
+            </select>
+          </div>
+          <div class="col-span-5 space-y-1">
+            <span class="block text-xs font-semibold text-[#a8b3c7]">Play as</span>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-start-side="w" title="Play as White" aria-label="Play as White" class="start-side-btn chip-active h-[40px] rounded-[10px] border border-white/15 bg-[#171e2d] text-lg flex items-center justify-center transition">♔</button>
+              <button type="button" data-start-side="random" title="Random side" aria-label="Random side" class="start-side-btn h-[40px] rounded-[10px] border border-white/15 bg-[#171e2d] text-xs font-bold flex items-center justify-center transition">?</button>
+              <button type="button" data-start-side="b" title="Play as Black" aria-label="Play as Black" class="start-side-btn h-[40px] rounded-[10px] border border-white/15 bg-[#171e2d] text-lg flex items-center justify-center transition">♚</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: PASS & PLAY QUICK SETUP -->
+      <div id="start-setup-pvp" class="hidden space-y-3">
+        <div class="grid grid-cols-12 gap-2.5 items-end">
+          <div class="col-span-8 space-y-1">
+            <label for="start-pvp-time-select" class="block text-xs font-semibold text-[#a8b3c7]">Match clock</label>
+            <select id="start-pvp-time-select" class="w-full bg-[#090c12] border border-white/15 text-[#f4f6fa] text-sm rounded-[10px] px-3 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:border-[#eab308]">
+              <option value="0">Unlimited (No clock)</option>
+              <option value="60">1+0 Bullet</option>
+              <option value="180">3+2 Blitz</option>
+              <option value="300" selected>5+0 Blitz</option>
+              <option value="600">10+0 Rapid</option>
+            </select>
+          </div>
+          <div class="col-span-4">
+            <button id="btn-start-swap-pvp" type="button" class="btn-secondary w-full h-[40px] rounded-[10px] text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span>⇄ Swap</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 3: TACTICAL PUZZLES QUICK SETUP -->
+      <div id="start-setup-puzzle" class="hidden space-y-2.5">
+        <div class="grid grid-cols-12 gap-2 items-end">
+          <div class="col-span-9 space-y-1">
+            <label for="start-puzzle-select" class="block text-xs font-semibold text-[#a8b3c7]">Choose tactical puzzle</label>
+            <select id="start-puzzle-select" class="w-full bg-[#090c12] border border-white/15 text-[#f4f6fa] text-sm rounded-[10px] px-3 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:border-[#eab308]"></select>
+          </div>
+          <div class="col-span-3">
+            <button id="btn-start-random-puzzle" type="button" class="btn-secondary w-full h-[40px] rounded-[10px] text-xs font-semibold">Random</button>
+          </div>
+        </div>
+        <p id="start-puzzle-preview" class="text-xs text-[#a8b3c7] bg-[#090c12] border border-white/10 rounded-[10px] px-3 py-2 leading-snug"></p>
+      </div>
+
+      <!-- Editable Chess Username Row -->
+      <div class="grid sm:grid-cols-2 gap-2.5">
+        <div class="space-y-1">
+          <label for="input-player-username" class="block text-xs font-medium text-[#a8b3c7]">Your chess handle</label>
+          <div class="flex gap-1.5">
+            <input id="input-player-username" type="text" maxlength="18" value="KnightRider" class="w-full bg-[#090c12] border border-white/15 rounded-[10px] px-3 py-2 text-base sm:text-sm text-[#f4f6fa] focus:outline-none focus:border-[#eab308]" />
+            <button id="btn-roll-username" type="button" title="Random chess username" aria-label="Random chess username" class="btn-secondary px-2.5 rounded-[10px] text-xs shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="p2-username-wrap" class="space-y-1 hidden">
+          <label for="input-p2-username" class="block text-xs font-medium text-[#a8b3c7]">Player 2 handle</label>
+          <input id="input-p2-username" type="text" maxlength="18" value="RookMaster" class="w-full bg-[#090c12] border border-white/15 rounded-[10px] px-3 py-2 text-base sm:text-sm text-[#f4f6fa] focus:outline-none focus:border-[#eab308]" />
+        </div>
+      </div>
+
+      <button id="btn-begin-match" class="btn-primary w-full py-3 min-h-[46px] rounded-xl text-sm sm:text-base">
+        Begin match
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== GAME OVER MODAL ===================== -->
+  <div id="modal-gameover" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="desk-surface-elevated rounded-[22px] p-6 sm:p-7 max-w-md w-full text-center space-y-5 relative">
+      <button id="btn-close-gameover-x" type="button" aria-label="Close" class="btn-ghost absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-sm">✕</button>
+      <div id="gameover-badge" class="w-12 h-12 mx-auto rounded-2xl bg-[#eab308]/15 border border-[#eab308]/40 text-[#eab308] flex items-center justify-center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="gameover-title" class="font-display text-2xl font-bold text-[#f4f6fa]">Checkmate</h3>
+        <p id="gameover-subtitle" class="text-sm text-[#a8b3c7]">White wins the match.</p>
+      </div>
+
+      <!-- Dynamic Situational Quip (Victory / Loss / Stalemate Trash-Talk or Close Call / Extraordinary) -->
+      <div id="gameover-quip-box" class="px-4 py-2.5 rounded-xl bg-[#101520] border border-[#eab308]/30 text-sm font-semibold text-[#fef08a] leading-snug">
+        Clean victory! The board is yours.
+      </div>
+
+      <!-- Primary Actions: Rematch & Play Random -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-gameover-rematch" class="btn-primary px-4 py-3 min-h-[44px] rounded-xl text-sm flex items-center justify-center gap-2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Rematch</span>
+        </button>
+        <button id="btn-gameover-random" class="px-4 py-3 min-h-[44px] rounded-xl text-sm font-bold bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border border-[#38bdf8]/45 text-[#bae6fd] transition flex items-center justify-center gap-2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          <span>Play Random</span>
+        </button>
+      </div>
+
+      <!-- Distinct Bottom-Center Editorial Typography & Color -->
+      <div class="pt-3.5 border-t border-white/[0.08] flex flex-col items-center justify-center gap-1.5">
+        <button id="btn-gameover-close" class="font-serif-editorial text-base text-[#fda4af] hover:text-[#fecdd3] transition-colors underline underline-offset-4 decoration-[#fb7185]/50">
+          Inspect board
+        </button>
+        <button id="btn-gameover-home" class="font-serif-editorial text-xs text-[#c4b5fd] hover:text-[#ddd6fe] transition-colors">
+          Return to ChessDesk lobby
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== NEW GAME SETTINGS MODAL ===================== -->
+  <div id="modal-newgame" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="desk-surface-elevated rounded-2xl p-6 max-w-md w-full space-y-4 overscroll-contain">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-[#f4f6fa]" data-i18n="modal_new_title">Start new match</h3>
+        <button id="btn-close-newgame" aria-label="Close" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <span class="block text-[#a8b3c7] font-semibold mb-1.5">Mode</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-mcfg="mode" data-val="ai" class="mcfg-btn chip-active py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">vs AI</button>
+            <button data-mcfg="mode" data-val="pvp" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">2P Local</button>
+            <button data-mcfg="mode" data-val="puzzle" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Puzzles</button>
+          </div>
+        </div>
+        <div>
+          <span class="block text-[#a8b3c7] font-semibold mb-1.5">AI strength</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-mcfg="difficulty" data-val="1" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Casual</button>
+            <button data-mcfg="difficulty" data-val="2" class="mcfg-btn chip-active py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Club</button>
+            <button data-mcfg="difficulty" data-val="3" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Master</button>
+            <button data-mcfg="difficulty" data-val="4" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">GM</button>
+          </div>
+        </div>
+        <div>
+          <span class="block text-[#a8b3c7] font-semibold mb-1.5">Time control</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-mcfg="time" data-val="0" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Unlimited</button>
+            <button data-mcfg="time" data-val="180" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold tabular-nums">3+2 Blitz</button>
+            <button data-mcfg="time" data-val="300" class="mcfg-btn chip-active py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold tabular-nums">5+0 Blitz</button>
+          </div>
+        </div>
+        <div>
+          <span class="block text-[#a8b3c7] font-semibold mb-1.5">Play as</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-mcfg="side" data-val="w" class="mcfg-btn chip-active py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">White</button>
+            <button data-mcfg="side" data-val="b" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Black</button>
+            <button data-mcfg="side" data-val="random" class="mcfg-btn py-2.5 rounded-xl border border-white/10 bg-[#101520] font-semibold">Random</button>
+          </div>
+        </div>
+      </div>
+      <button id="btn-confirm-newgame" class="btn-primary w-full py-3 min-h-[44px] rounded-xl text-sm">
+        Start match
+      </button>
+    </div>
+  </div>
+
+  <script src="./src/js/app.js" defer></script>
+</body>
+</html>

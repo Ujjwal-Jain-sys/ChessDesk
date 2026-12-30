@@ -1,0 +1,17 @@
+{
+  "name": "chessdesk-3d",
+  "version": "1.0.0",
+  "description": "ChessDesk \u2014 Instant, zero-download 3D browser chess with Three.js, FIDE rules, opening-book AI, tactical puzzles, and optical glass shaders.",
+  "scripts": {
+    "dev": "npx serve . -l 5173",
+    "preview": "npx serve . -l 4173"
+  },
+  "keywords": [
+    "chess",
+    "3d-chess",
+    "threejs",
+    "webgl",
+    "browser-game"
+  ],
+  "license": "MIT"
+}
